@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>যাকাত ম্যানেজমেন্ট সিস্টেম - HALIMA COMPUTER</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SolaimanLipi:wght@300;400;600;700&display=swap');
+        
+        body { 
+            font-family: 'SolaimanLipi', sans-serif; 
+            background-color: #f8fafc; 
+        }
+        .sidebar-gradient { background: linear-gradient(180deg, #064e3b 0%, #065f46 100%); }
+        .tab-content { display: none; }
+        .active { display: block; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .input-card { background: white; border-radius: 12px; padding: 12px; border-left: 5px solid #10b981; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .debt-card { border-left-color: #ef4444; }
+        .arabic-text { font-family: serif; font-size: 1.5rem; color: #064e3b; text-align: right; line-height: 2.5rem; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+<div class="flex-grow flex flex-col md:flex-row">
+    <aside class="w-full md:w-80 sidebar-gradient text-white p-6 shadow-2xl no-print">
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-3 shadow-lg">
+                <i class="fas fa-hand-holding-heart text-2xl text-green-900"></i>
+            </div>
+            <h1 class="text-lg font-bold">HALIMA COMPUTER</h1>
+            <p class="text-[15px] tracking-widest opacity-80">ZAKAT MANAGEMENT SYSTEM</p>
+        </div>
+        
+        <nav class="space-y-1">
+            <button onclick="showSection(event, 'calc')" class="nav-btn w-full flex items-center p-3 rounded-lg hover:bg-white/10 transition bg-white/20 border-r-4 border-yellow-400"><i class="fas fa-calculator mr-3 text-yellow-400"></i>ক্যালকুলেটর</button>
+            <button onclick="showSection(event, 'tracker')" class="nav-btn w-full flex items-center p-3 rounded-lg hover:bg-white/10 transition"><i class="fas fa-list-check mr-3 text-yellow-400"></i>যাকাত ট্র্যাকার</button>
+            <button onclick="showSection(event, 'location')" class="nav-btn w-full flex items-center p-3 rounded-lg hover:bg-white/10 transition"><i class="fas fa-map-location-dot mr-3 text-yellow-400"></i>যাকাত লোকেশন</button>
+            <button onclick="showSection(event, 'fitra')" class="nav-btn w-full flex items-center p-3 rounded-lg hover:bg-white/10 transition"><i class="fas fa-moon mr-3 text-yellow-400"></i>ফিতরা ও সাদাকা</button>
+            <button onclick="showSection(event, 'rules')" class="nav-btn w-full flex items-center p-3 rounded-lg hover:bg-white/10 transition"><i class="fas fa-hand-holding-dollar mr-3 text-yellow-400"></i>বন্টনের খাতসমূহ</button>
+            <button onclick="showSection(event, 'quran')" class="nav-btn w-full flex items-center p-3 rounded-lg hover:bg-white/10 transition"><i class="fas fa-book-quran mr-3 text-yellow-400"></i>আয়াত ও হাদিস</button>
+        </nav>
+        
+        <div class="mt-10 p-4 bg-green-900/50 rounded-xl border border-green-700">
+            <p class="font-bold text-yellow-400 text-sm mb-1">নিসাব (২০২৬)</p>
+            <p class="text-xl font-mono">৳ ২,৩৬,২৫০</p>
+            <p class="text-[10px] italic opacity-60">রৌপ্য (৫২.৫ তোলা) ভিত্তিক</p>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+        
+        <section id="calc" class="tab-content active">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl md:text-4xl font-bold text-green-900">যাকাত ক্যালকুলেটর</h2>
+                <span class="hidden md:inline-block text-sm bg-green-100 text-green-800 px-3 py-1 rounded-full font-bold">রমজান ২০২৬</span>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-sm font-bold text-gray-500 mb-4 uppercase">ব্যক্তিগত তথ্য</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="text" id="userName" class="p-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 outline-none" placeholder="নাম">
+                            <input type="text" id="userAddress" class="p-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 outline-none" placeholder="ঠিকানা">
+							<input type="text" id="userYear" class="p-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 outline-none" placeholder="গণনার বছর, যেমনঃ ২০২৫-২৬">
+                            <input type="date" id="userDate" class="p-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 outline-none">
+                        </div>
+                    </div>
+
+                    <h3 class="text-sm font-bold text-gray-500 mt-6 mb-2 uppercase">সম্পদ ও ঋণের বিবরণ</h3>
+                    <div id="assets-inputs" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="input-card"><label class="text-[12px] font-bold text-gray-600 block">নগদ টাকা (ব্যাংক, সেভিংস, অন্যের নিকট আমানত, নিজ পরিবারের সদস্যের কাছে জমা রাখা, অন্যের প্রদানকৃত হাদিয়া বা উপহার, হাতে ক্যাশ মূল্য ইত্যাদি):</label><input type="number" oninput="calculateZakat()" data-label="নগদ টাকা" class="asset-val w-full bg-transparent border-b border-gray-300 py-1 outline-none text-lg font-bold" value="0"></div>
+                        <div class="input-card"><label class="text-[12px] font-bold text-gray-600 block">জমাকৃত স্বর্ণ ও রৌপ্যের মোট বিক্রয় মূল্য (এক্ষেত্রে মোট স্বর্ণের পরিমাণ যদি স্বর্ণের নিসাবের সমান না হয় কিন্তু রৌপ্যের নিসাবের সমান হয় তবে যাকাত ফরজ হবে):</label><input type="number" oninput="calculateZakat()" data-label="স্বর্ণ" class="asset-val w-full bg-transparent border-b border-gray-300 py-1 outline-none text-lg font-bold" value="0"></div>
+                        <div class="input-card"><label class="text-[12px] font-bold text-gray-600 block">গচ্ছিত বৈদেশিক মুদ্রার বাংলাদেশি মোট মূল্য:</label><input type="number" oninput="calculateZakat()" data-label="রৌপ্য" class="asset-val w-full bg-transparent border-b border-gray-300 py-1 outline-none text-lg font-bold" value="0"></div>
+                        <div class="input-card"><label class="text-[12px] font-bold text-gray-600 block">হালাল ব্যবসায় বিনিয়োগকৃত মালামাল ও প্রদত্ত সিকিউরিটি বাবদ</label><input type="number" oninput="calculateZakat()" data-label="ব্যবসায়িক পণ্য" class="asset-val w-full bg-transparent border-b border-gray-300 py-1 outline-none text-lg font-bold" value="0"></div>
+                        <div class="input-card"><label class="text-[12px] font-bold text-gray-600 block">অন্যান্য বিনিয়োগ/শেয়ার/ডিবাঞ্চার/বন্ড/সিকিউরিটি/বীমা/সরকারী পেনশন ফান্ড ইত্যাদিতে জমাকৃত মোট সম্পদ (শুধুমাত্র মূলধনের অংশ):</label><input type="number" oninput="calculateZakat()" data-label="বিনিয়োগ" class="asset-val w-full bg-transparent border-b border-gray-300 py-1 outline-none text-lg font-bold" value="0"></div>
+                        <div class="input-card"><label class="text-[12px] font-bold text-gray-600 block">অন্য ব্যক্তিকে প্রদানকৃত ঋণ (যা নিশ্চিতভাবে ফেরত পাবেন অথবা ফেরত গ্রহনের ব্যবস্থা গ্রহণ করলে তা সালিশি বৈঠকের মাধ্যমে ফেরত আনা যাবে এরূপ সকল ঋণ):</label><input type="number" oninput="calculateZakat()" data-label="প্রাপ্য ঋণ" class="asset-val w-full bg-transparent border-b border-gray-300 py-1 outline-none text-lg font-bold" value="0"></div>
+                        
+                        <div class="input-card debt-card"><label class="text-[12px] font-bold text-red-600 block">ব্যক্তিগত ঋণ (যা পরিশোধ করবেন):</label><input type="number" id="debtValue" oninput="calculateZakat()" data-label="পরিশোধযোগ্য ঋণ" class="w-full bg-transparent border-b border-red-200 py-1 outline-none text-lg font-bold text-red-600" value="0"></div>
+					</div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-green-900 text-white p-6 rounded-2xl shadow-xl border-b-4 border-yellow-500">
+                        <p class="text-green-300 text-xs font-bold uppercase">নিট যাকাতযোগ্য সম্পদ (ঋণ বাদে)</p>
+                        <h4 class="text-3xl font-black mb-4">৳ <span id="displayTotalWealth">০</span></h4>
+                        <div class="h-px bg-white/10 mb-4"></div>
+                        <p class="text-yellow-400 text-xs font-bold uppercase">প্রদেয় যাকাত (২.৫%)</p>
+                        <h4 class="text-4xl font-black">৳ <span id="displayZakat">০</span></h4>
+                    </div>
+                    <div class="p-4 bg-white rounded-xl border border-gray-200 text-xs text-gray-500">
+                        <i class="fas fa-info-circle mr-1"></i> আপনার মোট সম্পদ থেকে ঋণের পরিমাণ বিয়োগ করার পর যদি তা <b>৳ ২,৩৬,২৫০</b> এর বেশি হয়, তবেই যাকাত ফরজ হবে।
+                    </div>
+                    <button onclick="generatePDF()" class="w-full bg-gray-800 text-white py-4 rounded-xl font-bold hover:bg-black transition flex items-center justify-center shadow-lg">
+                        <i class="fas fa-file-pdf mr-2 text-red-400"></i> রিপোর্ট ডাউনলোড করুন
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tracker" class="tab-content">
+            <h2 class="text-2xl font-bold text-green-900 mb-6 uppercase">যাকাত বিতরণ ট্র্যাকার</h2>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="text" id="recipientName" class="p-3 border rounded-lg" placeholder="গ্রহীতার নাম">
+                    <input type="number" id="givenAmount" class="p-3 border rounded-lg" placeholder="টাকার পরিমাণ">
+                    <button onclick="addToTracker()" class="bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700">এন্ট্রি যোগ করুন</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto bg-white rounded-xl shadow">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="p-4 border-b">গ্রহীতার নাম</th>
+                            <th class="p-4 border-b">পরিমাণ</th>
+                            <th class="p-4 border-b">তারিখ</th>
+                            <th class="p-4 border-b">অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trackerTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="rules" class="tab-content">
+            <div class="mb-6 border-b-2 border-green-200 pb-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <h2 class="text-2xl md:text-3xl font-bold text-green-900 uppercase">যাকাত বন্টনের ৮টি খাত</h2>
+                <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">সূরা আত-তাওবাহ: ৬০</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-50 hover:shadow-md transition-all group">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mr-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-user-injured text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-green-800 text-lg mb-1">১. ফকির (Fakir)</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed">যার সামান্য সম্বল আছে কিন্তু যথেষ্ট নয়। অথবা এমন কোনো ব্যক্তি যে তার নিজস্ব ব্যক্তিগত দক্ষতা আছে কিন্তু দক্ষতা কাজে লাগিয়ে উপার্যনের জন্য প্রয়োজনীয় মূলধন বা বিনিয়োগ নেই। এমন ব্যক্তি যদি যাকাতের সম্পদের অধিকারী হয় তবে সে যাকাত দানের বছর থেকে পরবর্তী বছরের মধ্যে স্বাবলম্বী হতে পারবে।</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-50 hover:shadow-md transition-all group">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mr-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-hand-holding-heart text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-green-800 text-lg mb-1">২. মিসকীন (Miskin)</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed">যার অবস্থা ফকিরের চেয়েও বেশি শোচনীয়। যার কাছে কিছুই নেই এবং দারিদ্র্যের কারণে সে মানুষের কাছে হাত পাততেও লজ্জা পায়। রাসুলুল্লাহ (সা.) বলেছেন, প্রকৃত মিসকিন সেই ব্যক্তি যার সামর্থ্য নেই অথচ মানুষ তাকে চিনতে পারে না যে সে অভাবী, ফলে তাকে সাহায্য করা হয় না।</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-50 hover:shadow-md transition-all group">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mr-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-users-gear text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-green-800 text-lg mb-1">৩. আমিলিন (যাকাত আদায়কারী)</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed">ইসলামি রাষ্ট্রের পক্ষ থেকে যারা যাকাত সংগ্রহ, হিসাবরক্ষণ, রক্ষণাবেক্ষণ এবং তা হকদারদের মাঝে বন্টন করার কাজে নিয়োজিত থাকেন, তাদেরকে 'আমিলিন' বলা হয়।
+							যাকাত আদায়কারীদেরকে যাকাত দেওয়ার ক্ষেত্রে কিছু গুরুত্বপূর্ণ নিয়ম রয়েছে:
+
+পারিশ্রমিক হিসেবে গণ্য: তারা যাকাতের অর্থ থেকে যা পান, তা মূলত তাদের শ্রমের বিনিময় বা বেতন। এটি কোনো দান বা সদকা নয়।
+
+সম্পদশালী হলেও পাবেন: একজন সংগ্রাহক যদি ব্যক্তিগতভাবে ধনীও হন, তবুও তিনি এই খাত থেকে তার কাজের বিনিময়ে পারিশ্রমিক পাবেন। কারণ এটি তার শ্রমের পাওনা।
+
+বংশের সীমাবদ্ধতা: রাসুলুল্লাহ (সা.)-এর বংশধর অর্থাৎ হাশেমি বংশের কেউ এই খাত থেকে অর্থ গ্রহণ করতে পারবেন না।
+
+রাষ্ট্রীয় নিয়োগ: সাধারণত এই নিয়মটি ইসলামি রাষ্ট্রের সরকারি যাকাত ব্যবস্থার সাথে সম্পর্কিত। কোনো ব্যক্তি যদি স্বেচ্ছায় বা শখের বশে ব্যক্তিগতভাবে যাকাত তুলে দেন, তবে তিনি নিজেকে 'আমিল' দাবি করে যাকাতের টাকা নিতে পারবেন না।</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-50 hover:shadow-md transition-all group">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mr-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-heart-circle-check text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-green-800 text-lg mb-1">৪. মুয়াল্লাফাতুল কুলুব</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed">যাদের ঈমান মজবুত করতে সহায়তা প্রয়োজন।যাকাতের খাতের মধ্যে 'নব্য মুসলিম' বা যাদের চিত্ত আকর্ষণ করা প্রয়োজন, তাদের বিষয়টি অত্যন্ত গুরুত্বপূর্ণ। ইসলামি শরিয়তের পরিভাষায় একে 'মুয়াল্লাফাতুল কুলুব' (المؤلف قلوبهم) বলা হয়। যাদের অন্তর ইসলামের প্রতি আকৃষ্ট করা প্রয়োজন বা যাদের ঈমানকে মজবুত করা দরকার, তাদের এই খাত থেকে যাকাত প্রদান করা যায়। এর মধ্যে মূলত দুই ধরণের মানুষ অন্তর্ভুক্ত: নব্য মুসলিম: যারা নতুন ইসলাম গ্রহণ করেছেন এবং এর ফলে পরিবার বা সমাজ থেকে বিচ্ছিন্ন হয়ে আর্থিক সংকটে পড়েছেন। অমুসলিম (বিশেষ ক্ষেত্রে): যাদেরকে আর্থিক সহযোগিতা করলে ইসলামের প্রতি আগ্রহী হওয়ার প্রবল সম্ভাবনা থাকে (ফকিহদের মতে)।</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-50 hover:shadow-md transition-all group">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mr-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-link-slash text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-green-800 text-lg mb-1">৫. রিকাব (দাস/বন্দি মুক্তি)</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed">যাকাতের ব্যয়ের আটটি খাতের মধ্যে একটি হলো 'দাস মুক্তি' বা আরবিতে 'ফিরাক্কাব' (في الرقاب)। বর্তমান যুগে প্রথাগত দাসপ্রথা বিলুপ্ত হলেও ইসলামের ইতিহাসে এবং ফিকহ শাস্ত্রের আলোকে এর গুরুত্ব অত্যন্ত গভীর। ঐতিহাসিকভাবে এই খাতের প্রয়োগ মূলত দুটি উপায়ে হতো: চুক্তিভুক্ত দাস (মুকাতাব): যদি কোনো দাস তার মালিকের সাথে নির্দিষ্ট অর্থের বিনিময়ে মুক্তির চুক্তিতে আবদ্ধ হয়, তবে তাকে যাকাতের অর্থ দিয়ে সাহায্য করা। সরাসরি ক্রয় করে মুক্তি: যাকাতের তহবিল থেকে দাস ক্রয় করে তাকে আল্লাহর সন্তুষ্টির জন্য মুক্ত করে দেওয়া।</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-50 hover:shadow-md transition-all group">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mr-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-handshake-angle text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-green-800 text-lg mb-1">৬. আল-গারিমীন (ঋণগ্রস্ত)</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed">বৈধ প্রয়োজনে ঋণ নিয়েছেন কিন্তু তা পরিশোধ করার ক্ষমতা নেই এমন ব্যক্তি। সব ঋণগ্রস্ত ব্যক্তিই যাকাত গ্রহণের যোগ্য নন। এজন্য প্রধানত দুটি শর্ত পূরণ হতে হয়: প্রয়োজনীয়তা: ঋণ পরিশোধ করার পর যদি ব্যক্তির কাছে নিসাব পরিমাণ (সাড়ে সাত তোলা সোনা বা সাড়ে ৫২ তোলা রুপার সমমূল্য) সম্পদ না থাকে। ঋণের ধরন: ঋণটি অবশ্যই কোনো বৈধ বা নেক কাজের জন্য হতে হবে (যেমন: পরিবারের ভরণপোষণ, চিকিৎসা, ঘরবাড়ি মেরামত বা ব্যবসায়িক ক্ষতি)। পাপের কাজে লিপ্ত হওয়ার কারণে (যেমন: মদ, জুয়া বা অপচয়) ঋণগ্রস্ত হলে ওই ব্যক্তি সরাসরি যাকাত পাওয়ার অধিকারী হন না, যতক্ষণ না তিনি তওবা করেন।</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-50 hover:shadow-md transition-all group">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mr-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-shield-halved text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-green-800 text-lg mb-1">৭. ফি-সাবিলিল্লাহ</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed">সাধারণভাবে আল্লাহর সন্তুষ্টির জন্য করা যেকোনো ভালো কাজকে 'আল্লাহর পথ' বলা হলেও, যাকাতের পরিভাষায় এর প্রয়োগ নির্দিষ্ট। অধিকাংশ প্রাচীন ও আধুনিক ফকিহদের মতে, এর প্রধান অর্থ হলো ইসলামের প্রতিরক্ষা বা দ্বীন প্রতিষ্ঠার লড়াই।</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-green-50 hover:shadow-md transition-all group">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mr-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                            <i class="fas fa-caravan text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-green-800 text-lg mb-1">৮. ইবনুস সাবিল (মুসাফির)</h4>
+                            <p class="text-sm text-gray-600 leading-relaxed">যাকাতের পরিভাষায় 'মুসাফির' বলতে এমন ব্যক্তিকে বোঝায়, যার নিজ বাড়িতে বা স্থায়ী ঠিকানায় পর্যাপ্ত সম্পদ রয়েছে, কিন্তু সফর অবস্থায় (ভ্রমণকালে) সে অভাবগ্রস্ত বা রিক্তহস্ত হয়ে পড়েছে। অর্থাৎ তার কাছে বর্তমানে এমন কোনো অর্থ নেই যা দিয়ে সে তার গন্তব্যে পৌঁছাতে পারে বা সফরের প্রয়োজনীয় খরচ মেটাতে পারে।</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="location" class="tab-content">
+            <h2 class="text-2xl font-bold text-green-900 mb-6 uppercase">যাকাত বিতরণ এলাকা</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-4 rounded-xl shadow-sm border h-96">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2633.9535306256544!2d91.88713490921778!3d24.906809043312418!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x37505599881c6527%3A0xc1773bbc85487e01!2z4KaH4Ka44Kay4Ka-4Kau4Ka_4KaVIOCmq-CmvuCmieCmqOCnjeCmoeCnh-CmtuCmqCwg4Kas4Ka_4Kat4Ka-4KaX4KeA4KefIOCmleCmvuCmsOCnjeCmr-CmvuCmsuCnnywg4Ka44Ka_4Kay4KeH4Kaf4KWk!5e1!3m2!1sen!2sbd!4v1772298868727!5m2!1sen!2sbd" width="400" height="350" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border">
+                    <h3 class="font-bold text-green-800 mb-4 border-b pb-2">নির্ধারিত বিতরণ কেন্দ্রসমূহ</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-location-dot mt-1 mr-3 text-red-500"></i>
+                            <div><p class="font-bold">আস-সুন্নাহ ফাউন্ডেশন</p><p class="text-sm text-gray-500">প্লট ৬২, ৬৪, রোড-৩, ব্লক-এ, আফতাব নগর, ঢাকা-১২১২, বাংলাদেশ, যোগাযোগঃ tel:+8809610001089 </p></div>
+                        </li>
+                    </ul>
+					<ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-location-dot mt-1 mr-3 text-red-500"></i>
+                            <div><p class="font-bold">ইসলামি ফাউন্ডেশন (সরকারী যাকাত তহবিল)</p><p class="text-sm text-gray-500">আঞ্চলিক কার্যালয়, টিবি গেইট, সিলেট। </p></div>
+                        </li>
+                    </ul>
+					<ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-location-dot mt-1 mr-3 text-red-500"></i>
+                            <div><p class="font-bold">সেন্টার ফর যাকাত ম্যানেজমেন্ট (CZM)</p><p class="text-sm text-gray-500">যোগাযোগ: ০১৭২৯-২৯৬২৯৬। ঠিকানা: তেজগাঁও শিল্প এলাকা, ঢাকা। </p></div>
+                        </li>
+                    </ul>
+					<ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-location-dot mt-1 mr-3 text-red-500"></i>
+                            <div><p class="font-bold">আঞ্জুমান মুফিদুল ইসলাম (Anjuman Mufidul Islam)</p><p class="text-sm text-gray-500">আঞ্চলিক কার্যালয়, ৩৪, অর্ণব মীরের ময়দান, সিলেট, সিলেট। </p></div>
+                        </li>
+                    </ul>
+					<ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-location-dot mt-1 mr-3 text-red-500"></i>
+                            <div><p class="font-bold">আল-মারকাযুল ইসলামী (Al-Markazul Islami)</p><p class="text-sm text-gray-500">যোগাযোগ: ০১৭৫৪-৪৪৮৭৭৭ (যাকাত সংক্রান্ত), ০১৩১১-১৫৯৩৩৩। ঠিকানা: বাবর রোড, মোহাম্মদপুর, ঢাকা। </p></div>
+                        </li>
+                    </ul>
+					<ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-location-dot mt-1 mr-3 text-red-500"></i>
+                            <div><p class="font-bold">মাস্তুল ফাউন্ডেশন (Mastul Foundation)</p><p class="text-sm text-gray-500">যোগাযোগ: ০১৭৩০-৪৮২২৭৯।</p></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="fitra" class="tab-content">
+            <h2 class="text-2xl font-bold text-green-900 mb-6 uppercase">ফিতরা ও সাধারণ সাদাকা</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl border-t-4 border-yellow-500 shadow-sm">
+                    <h3 class="text-xl font-bold text-green-800 mb-4 flex items-center">
+                        <i class="fas fa-calculator mr-2"></i> ফিতরা ক্যালকুলেটর (২০২৬)
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-sm font-bold text-gray-600 block mb-1">পরিবারের সদস্য সংখ্যা:</label>
+                            <input type="number" id="familyMembers" oninput="calculateFitra()" class="w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-yellow-400" value="1" min="1">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-50 text-gray-600">
+                                    <tr>
+                                        <th class="p-2 text-left">খাদ্যদ্রব্য</th>
+                                        <th class="p-2 text-right">একক মূল্য</th>
+                                        <th class="p-2 text-right font-bold text-green-700">মোট (৳)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y">
+                                    <tr>
+                                        <td class="p-2">আটা (১.৬৫ কেজি)</td>
+                                        <td class="p-2 text-right">৳ ১১৫</td>
+                                        <td class="p-2 text-right font-bold" id="totalAta">৳ ১১৫</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2">কিসমিস (৩.৩ কেজি)</td>
+                                        <td class="p-2 text-right">৳ ১,৯৮০</td>
+                                        <td class="p-2 text-right font-bold" id="totalKismis">৳ ১,৯৮০</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2">খেজুর (৩.৩ কেজি)</td>
+                                        <td class="p-2 text-right">৳ ২,৬৪০</td>
+                                        <td class="p-2 text-right font-bold" id="totalKhejuri">৳ ২,৬৪০</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-[10px] text-gray-400 italic mt-2">* এটি ইসলামিক ফাউন্ডেশন নির্ধারিত সম্ভাব্য বাজার মূল্য ভিত্তিক।</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border-t-4 border-blue-500 shadow-sm">
+                    <h3 class="text-xl font-bold text-blue-800 mb-3">সাদাকা ও দান</h3>
+                    <div class="space-y-3 text-sm leading-relaxed">
+                        <p><span class="font-bold text-blue-700">১. সাদাকায়ে ওয়াজিবাহ:</span> জাকাত, সদকাতুল ফিতর, মানত বা কাফফারা। এগুলো আদায় করা আবশ্যক।</p>
+                        <p><span class="font-bold text-blue-700">২. সাদাকায়ে নাফিলাহ:</span> যা মানুষ স্বপ্রণোদিত হয়ে অভাবী মানুষ বা জনকল্যাণে ব্যয় করে।</p>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 italic">
+                            "দান-খয়রাত বা যাকাত সম্পদ কমিয়ে দেয় না।" <br>
+                            <span class="text-[11px]">— সহীহ মুসলিম: ২৫৮৮</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quran" class="tab-content">
+            <h2 class="text-3xl font-bold text-green-900 mb-8;">কুরআন ও হাদিসের আলোকে যাকাত</h2>
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-green-600">
+                    <p class="arabic-text text-right mb-3">وَاَقِيْمُوا الصَّلٰوةَ وَاٰتُوا الزَّكٰوةَ وَارْكَعُوْا مَعَ الرّٰكِعِيْنَ</p>
+                    <p class="font-semibold italic">"তোমরা সালাত কায়েম কর এবং যাকাত প্রদান কর আর রুকুকারীদের সাথে রুকু কর।"</p>
+                    <p class="text-xs text-gray-500 mt-2">— সূরা আল-বাকারা, আয়াত: ৪৩</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-green-600">
+                    <p class="arabic-text text-right mb-3">خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِم بِهَا</p>
+                    <p class="font-semibold italic">"তাদের সম্পদ থেকে সদকা (যাকাত) গ্রহণ করুন, যা দিয়ে আপনি তাদেরকে পবিত্র ও পরিশুদ্ধ করবেন।"</p>
+                    <p class="text-xs text-gray-500 mt-2">— সূরা আত-তাওবাহ, আয়াত: ১০৩</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-green-600">
+                    <p class="arabic-text text-right mb-3">وَمَا آتَيْتُم مِّن زَكَاةٍ تُرِيدُونَ وَجْهَ اللَّهِ فَأُولَٰئِكَ هُمُ الْمُضْعِفُونَ</p>
+                    <p class="font-semibold italic">"আল্লাহর সন্তুষ্টি লাভের উদ্দেশ্যে তোমরা যে যাকাত দাও, তাই হচ্ছে তাদের সম্পদ দ্বিগুণকারী।"</p>
+                    <p class="text-xs text-gray-500 mt-2">— সূরা আর-রূম, আয়াত: ৩৯</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <p class="text-sm font-bold text-yellow-800">১. ইসলাম পাঁচটি স্তম্ভের ওপর প্রতিষ্ঠিত... যার মধ্যে একটি হলো যাকাত প্রদান করা।</p>
+                        <p class="text-xs text-gray-600 mt-1">— সহীহ বুখারী: ৮</p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <p class="text-sm font-bold text-yellow-800">২. দান-খয়রাত বা যাকাত সম্পদ কমিয়ে দেয় না।</p>
+                        <p class="text-xs text-gray-600 mt-1">— সহীহ মুসলিম: ২৫৮৮</p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <p class="text-sm font-bold text-yellow-800">৩. তোমরা তোমাদের সম্পদে যাকাত প্রদান করো।</p>
+                        <p class="text-xs text-gray-600 mt-1">— জামে তিরমিযী: ৬১৬</p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <p class="text-sm font-bold text-yellow-800">৪. যে ব্যক্তি যাকাত অস্বীকার করে, সে ইসলাম থেকে বের হয়ে যায়।</p>
+                        <p class="text-xs text-gray-600 mt-1">— কানজুল উম্মাল</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="pdf-container" style="position: absolute; left: -9999px; top: 0;">
+    <div id="pdf-template" style="width: 190mm; padding: 40px; background: white; color: black;">
+        <div style="text-align: center; border-bottom: 3px solid #064e3b; padding-bottom: 20px; margin-bottom: 30px;">
+            <h1 style="color: #064e3b; margin: 0; font-size: 28px; font-weight: bold;">HALIMA COMPUTER & STATIONARIES</h1>
+            <p style="margin: 5px 0; font-size: 18px; color: #666;">যাকাত হিসাব ও প্রত্যয়নপত্র - ২০২৬</p>
+        </div>
+        <div style="margin-bottom: 30px;">
+            <p><strong>যাকাতদাতার নাম:</strong> <span id="pdfName"></span></p>
+            <p><strong>ঠিকানা:</strong> <span id="pdfAddress"></span></p>
+            <p><strong>তারিখ:</strong> <span id="pdfDate"></span></p>
+			<p><strong>গণনার বছর:</strong> <span id="pdfYear"></span></p>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+            <thead>
+                <tr style="background: #064e3b; color: white;">
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">সম্পদের বিবরণ</th>
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: right;">পরিমাণ (টাকা)</th>
+                </tr>
+            </thead>
+            <tbody id="pdfTableBody"></tbody>
+            <tfoot>
+                <tr style="font-weight: bold; background: #fef2f2; color: #b91c1c;">
+                    <td style="padding: 12px; border: 1px solid #ddd;">পরিশোধযোগ্য ঋণ (-)</td>
+                    <td style="padding: 12px; border: 1px solid #ddd; text-align: right;" id="pdfDebtAmount"></td>
+                </tr>
+                <tr style="font-weight: bold; background: #f1f5f9;">
+                    <td style="padding: 12px; border: 1px solid #ddd;">নিট যাকাতযোগ্য সম্পদ</td>
+                    <td style="padding: 12px; border: 1px solid #ddd; text-align: right;" id="pdfTotalWealth"></td>
+                </tr>
+                <tr style="font-weight: bold; color: #064e3b; font-size: 18px;">
+                    <td style="padding: 12px; border: 1px solid #ddd;">প্রদেয় যাকাত (২.৫%)</td>
+                    <td style="padding: 12px; border: 1px solid #ddd; text-align: right;" id="pdfZakat"></td>
+                </tr>
+            </tfoot>
+        </table>
+        <div style="border: 1px solid #064e3b; padding: 15px; border-radius: 5px; background-color: #fdfdfd;">
+            <p style="font-weight: bold; text-align: center; margin-bottom: 12px;">প্রত্যয়নপত্র</p>
+            <p style="font-size: 16px; line-height: 1.6; text-align: justify;">
+                আমি এই মর্মে প্রত্যয়ন করছি যে, উপরোক্ত যাকাত হিসাবটি ইসলামী শরীয়াহ মোতাবেক সর্বশেষ নিসাব (৳ ২,৩৬,২৫০) এবং ২.৫% হার অনুযায়ী গণনা করা হয়েছে।
+            </p>
+			<table style="width: 100%; margin-top: 80px; border: none;">
+            <tr>
+                <td style="text-align: center; width: 50%;">
+                    <div style="border-top: 1px solid #000; width: 150px; margin: 0 auto;"></div>
+                    <p style="font-size: 14px; font-weight: bold;">কর্তৃপক্ষের স্বাক্ষর</p>
+                </td>
+                <td style="text-align: center; width: 50%;">
+                    <div style="border-top: 1px solid #000; width: 220px; margin: 0 auto;"></div>
+                    <p style="font-size: 14px; font-weight: bold;">বিশিষ্ট একজন আলেম/ইমাম/মুফতির স্বাক্ষর</p>
+                </td>
+            </tr>
+        </table>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-gray-900 text-white p-6 text-center no-print">
+    <p class="text-yellow-500 font-bold">HALIMA COMPUTER & STATIONARIES</p>
+    <p class="text-[14px] mt-1">ডিজাইন ও ডেভেলপমেন্ট: <span class="text-yellow font-bold">মোঃ আলবাব হোসেন</span></p>
+    <p class="text-[14px] opacity-50 mt-2">© ২০২৬ সকল স্বত্ব সংরক্ষিত (Copyright Act)</p>
+</footer>
+
+<script>
+    function showSection(event, id) {
+        document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('bg-white/20', 'border-r-4', 'border-yellow-400');
+        });
+        
+        if(event && event.currentTarget) {
+            event.currentTarget.classList.add('bg-white/20', 'border-r-4', 'border-yellow-400');
+        }
+    }
+
+    let globalNetWealth = 0;
+    let globalZakat = 0;
+    let globalDebt = 0;
+
+    function calculateZakat() {
+        let assetsSum = 0;
+        const assetInputs = document.querySelectorAll('.asset-val');
+        assetInputs.forEach(input => { 
+            assetsSum += Number(input.value) || 0; 
+        });
+        
+        globalDebt = Number(document.getElementById('debtValue').value) || 0;
+        globalNetWealth = assetsSum - globalDebt;
+        
+        if(globalNetWealth < 0) globalNetWealth = 0;
+
+        const nisab = 236250;
+        document.getElementById('displayTotalWealth').innerText = globalNetWealth.toLocaleString('bn-BD');
+        
+        if(globalNetWealth >= nisab) {
+            globalZakat = globalNetWealth * 0.025;
+            document.getElementById('displayZakat').innerText = globalZakat.toLocaleString('bn-BD');
+        } else {
+            globalZakat = 0;
+            document.getElementById('displayZakat').innerText = "যাকাত ফরজ হয়নি";
+        }
+    }
+
+    function calculateFitra() {
+        const members = Number(document.getElementById('familyMembers').value) || 0;
+        const ataRate = 115;
+        const kismisRate = 1980;
+        const khejurRate = 2640;
+
+        document.getElementById('totalAta').innerText = "৳ " + (members * ataRate).toLocaleString('bn-BD');
+        document.getElementById('totalKismis').innerText = "৳ " + (members * kismisRate).toLocaleString('bn-BD');
+        document.getElementById('totalKhejuri').innerText = "৳ " + (members * khejurRate).toLocaleString('bn-BD');
+    }
+
+    let trackerData = JSON.parse(localStorage.getItem('zakatTracker')) || [];
+    
+    function addToTracker() {
+        const name = document.getElementById('recipientName').value;
+        const amount = document.getElementById('givenAmount').value;
+        const date = new Date().toLocaleDateString('bn-BD');
+        
+        if(name && amount) {
+            trackerData.push({ name, amount, date });
+            localStorage.setItem('zakatTracker', JSON.stringify(trackerData));
+            renderTracker();
+            document.getElementById('recipientName').value = '';
+            document.getElementById('givenAmount').value = '';
+        } else {
+            alert("অনুগ্রহ করে নাম এবং পরিমাণ লিখুন");
+        }
+    }
+
+    function renderTracker() {
+        const tbody = document.getElementById('trackerTableBody');
+        tbody.innerHTML = '';
+        trackerData.forEach((item, index) => {
+            tbody.innerHTML += `
+                <tr class="hover:bg-gray-50 transition text-sm md:text-base">
+                    <td class="p-4 border-b font-bold">${item.name}</td>
+                    <td class="p-4 border-b text-green-700 font-bold">৳ ${Number(item.amount).toLocaleString('bn-BD')}</td>
+                    <td class="p-4 border-b text-gray-500">${item.date}</td>
+                    <td class="p-4 border-b"><button onclick="deleteEntry(${index})" class="text-red-500"><i class="fas fa-trash"></i></button></td>
+                </tr>`;
+        });
+    }
+
+    function deleteEntry(index) {
+        if(confirm("আপনি কি এই এন্ট্রিটি মুছে ফেলতে চান?")) {
+            trackerData.splice(index, 1);
+            localStorage.setItem('zakatTracker', JSON.stringify(trackerData));
+            renderTracker();
+        }
+    }
+
+    function generatePDF() {
+        document.getElementById('pdfName').innerText = document.getElementById('userName').value || "প্রদান করা হয়নি";
+        document.getElementById('pdfAddress').innerText = document.getElementById('userAddress').value || "প্রদান করা হয়নি";
+        document.getElementById('pdfDate').innerText = document.getElementById('userDate').value || new Date().toLocaleDateString('bn-BD');
+        document.getElementById('pdfYear').innerText = document.getElementById('userYear').value || "প্রদান করা হয়নি";
+        const tableBody = document.getElementById('pdfTableBody');
+        tableBody.innerHTML = "";
+        
+        document.querySelectorAll('.asset-val').forEach(input => {
+            let val = Number(input.value) || 0;
+            if(val > 0) {
+                tableBody.innerHTML += `<tr>
+                    <td style="padding:12px;border:1px solid #ddd">${input.getAttribute('data-label')}</td>
+                    <td style="padding:12px;border:1px solid #ddd;text-align:right">${val.toLocaleString('bn-BD')} ৳</td>
+                </tr>`;
+            }
+        });
+
+        document.getElementById('pdfDebtAmount').innerText = globalDebt.toLocaleString('bn-BD') + " টাকা";
+        document.getElementById('pdfTotalWealth').innerText = globalNetWealth.toLocaleString('bn-BD') + " টাকা";
+        document.getElementById('pdfZakat').innerText = globalZakat > 0 ? globalZakat.toLocaleString('bn-BD') + " টাকা" : "যাকাত ফরজ হয়নি";
+
+        const element = document.getElementById('pdf-template');
+        const opt = {
+            margin: 10,
+            filename: 'Zakat_Report_2026.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        
+        html2pdf().set(opt).from(element).save();
+    }
+
+    window.onload = () => { 
+        renderTracker(); 
+        calculateZakat(); 
+        calculateFitra();
+    };
+</script>
+
+</body>
+</html>
